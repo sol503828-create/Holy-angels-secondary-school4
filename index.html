@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Holy Angels Secondary School Results</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #f4f4f4;
+        }
+
+        h1 {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            margin: 0;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px;
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .student {
+            background: white;
+            margin: 8px auto;
+            padding: 10px;
+            width: 85%;
+            border-radius: 6px;
+            text-align: left;
+        }
+
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<h1>Holy Angels Secondary School Result Portal</h1>
+
+<button onclick="show('Grade 9')">Grade 9</button>
+<button onclick="show('Grade 10')">Grade 10</button>
+<button onclick="show('Grade 11 Natural')">11 Natural</button>
+<button onclick="show('Grade 11 Social')">11 Social</button>
+<button onclick="show('Grade 12 Natural')">12 Natural</button>
+<button onclick="show('Grade 12 Social')">12 Social</button>
+
+<div id="results"></div>
+
+<script>
+
+// ---------- NAME GENERATION ----------
+let first = ["Abel","Dawit","Henok","Samuel","Bereket","Yonas","Natnael","Eyob","Kaleb","Nahom",
+"Selamawit","Rahel","Hana","Meklit","Bethel","Ruth","Saron","Liya","Marta","Eden"];
+
+let last = ["Tesfaye","Bekele","Alem","Girma","Tadesse","Kebede","Tesema","Mekonnen","Desta","Fekadu"];
+
+function nameGen() {
+    return first[Math.floor(Math.random()*first.length)] + " " +
+           last[Math.floor(Math.random()*last.length)];
+}
+
+// ---------- SUBJECTS ----------
+const subjects = {
+    "Grade 9": ["Amharic","English","Maths","Biology","Chemistry","Physics","Economics","Geography","History","IT","Civics"],
+    "Grade 10": ["Amharic","English","Maths","Biology","Chemistry","Physics","Economics","Geography","History","IT","Civics"],
+    "Grade 11 Natural": ["Amharic","English","Maths","Biology","Chemistry","Physics","Agriculture","CHS","IT"],
+    "Grade 12 Natural": ["Amharic","English","Maths","Biology","Chemistry","Physics","Agriculture","CHS","IT"],
+    "Grade 11 Social": ["Amharic","English","Maths","Geography","History","Economics","Marketing Management","IT"],
+    "Grade 12 Social": ["Amharic","English","Maths","Geography","History","Economics","Marketing Management","IT"]
+};
+
+// ---------- DATA ----------
+let school = {};
+
+for (let g in subjects) {
+    let arr = [];
+    for (let i = 0; i < 100; i++) arr.push(nameGen());
+    school[g] = arr;
+}
+
+// ---------- REALISTIC MARKS ----------
+function mark() {
+    let r = Math.random();
+
+    if (r < 0.20) return Math.floor(Math.random()*25) + 25; // FAIL range (25–50)
+    if (r < 0.75) return Math.floor(Math.random()*25) + 50; // average (50–75)
+    return Math.floor(Math.random()*20) + 75; // top (75–95)
+}
+
+// ---------- MAIN FUNCTION ----------
+function show(grade) {
+
+    let subs = subjects[grade];
+    let students = school[grade];
+
+    let list = [];
+
+    // build data
+    for (let i = 0; i < students.length; i++) {
+
+        let total = 0;
+        let marks = "";
+
+        for (let s = 0; s < subs.length; s++) {
+            let m = mark();
+            total += m;
+            marks += `${subs[s]}:${m} `;
+        }
+
+        let avg = total / subs.length;
+        let status = avg >= 50 ? "pass" : "fail";
+
+        list.push({
+            name: students[i],
+            avg: avg,
+            marks: marks,
+            status: status
+        });
+    }
+
+    // ranking
+    list.sort((a,b) => b.avg - a.avg);
+
+    let output = `<h2>${grade} Results (Ranked)</h2>`;
+
+    for (let i = 0; i < list.length; i++) {
+        let s = list[i];
+
+        output += `
+        <div class="student">
+            <b>Rank ${i+1}</b> - ${s.name}<br>
+            ${s.marks}<br>
+            Average: ${s.avg.toFixed(1)} -
+            <span class="${s.status}">${s.status.toUpperCase()}</span>
+        </div>
+        `;
+    }
+
+    document.getElementById("results").innerHTML = output;
+}
+
+</script>
+
+</body>
+</html>
